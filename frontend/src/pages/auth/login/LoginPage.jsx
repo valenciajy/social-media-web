@@ -1,9 +1,44 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import toast from "react-hot-toast";
+import { useQueryClient } from "@tanstack/react-query";
 
 const LoginPage = () => {
   const [form, setForm] = useState({
-    email: "",
+    username: "",
     password: "",
+  });
+
+  const queryClient = useQueryClient();
+
+  const { mutate, isError, isPending, error } = useMutation({
+    mutationFn: async (form) => {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(form),
+        credentials: "include", // ✅ keep if you use cookies
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Login failed");
+      }
+
+      return data;
+    },
+
+    onSuccess: () => {
+      toast.success("Login successful");
+      queryClient.invalidateQueries({queryKey: ['authUser']});
+    },
+
+    onError: (error) => {
+      toast.error(error.message);
+    },
   });
 
   const handleChange = (e) => {
@@ -12,34 +47,28 @@ const LoginPage = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Login data:", form);
+    mutate(form);
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-base-200">
       <div className="card w-full max-w-md shadow-xl bg-base-100">
         <div className="card-body">
-          {/* Header */}
-          <h2 className="card-title text-2xl justify-center">
-            Login
-          </h2>
-          <p className="text-center text-base-content/70">
-            Welcome back 👋
-          </p>
+          <h2 className="card-title text-2xl justify-center">Login</h2>
+          <p className="text-center text-base-content/70">Welcome back 👋</p>
 
-          {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-            {/* Email */}
+            {/* Username */}
             <div className="form-control">
               <label className="label">
-                <span className="label-text">Email</span>
+                <span className="label-text">Username</span>
               </label>
               <input
-                type="email"
-                name="email"
-                placeholder="you@example.com"
+                type="text"
+                name="username"
+                placeholder="johndoe"
                 className="input input-bordered w-full"
-                value={form.email}
+                value={form.username}
                 onChange={handleChange}
                 required
               />
@@ -59,20 +88,19 @@ const LoginPage = () => {
                 onChange={handleChange}
                 required
               />
-              <label className="label">
-                <a href="#" className="label-text-alt link link-hover">
-                  Forgot password?
-                </a>
-              </label>
             </div>
 
-            {/* Button */}
             <button type="submit" className="btn btn-primary w-full">
-              Login
+              {isPending ? "Loading..." : "Login"}
             </button>
+
+            {isError && (
+              <p className="text-error text-sm text-center">
+                {error.message}
+              </p>
+            )}
           </form>
 
-          {/* Footer */}
           <p className="text-center text-sm mt-4">
             Don’t have an account?{" "}
             <a href="/signup" className="link link-primary">

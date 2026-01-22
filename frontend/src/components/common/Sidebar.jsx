@@ -5,9 +5,36 @@ import { FaUser } from "react-icons/fa";
 import { BiLogOut } from "react-icons/bi";
 import { BsEmojiSmile } from "react-icons/bs";
 import XSvg from "../svgs/X";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { toast } from "react-hot-toast";
+import { useQueryClient } from "@tanstack/react-query";
+import { use } from "react";
 
 const Sidebar = () => {
-  const location = useLocation();
+
+  const queryClient = useQueryClient();
+  
+  const {mutate, isPending, isError, error} = useMutation({
+    mutationFn: async () => {
+      const res = await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      })
+      const data = await res.json()
+
+      return data
+    }, onSuccess: () => {
+      toast.success('Logout successful')
+      queryClient.invalidateQueries({queryKey: ['authUser']})
+      // navigate('/login')
+    }, onError: (error) => {
+      toast.error(error.message)
+    }
+  })
+
+  const {data} = useQuery({queryKey : ["authUser"]})
 
   const user = {
     fullName: "John Doe",
@@ -44,7 +71,7 @@ const Sidebar = () => {
         <nav className="flex flex-col gap-2">
           {navItem("/", <MdHomeFilled size={28} />, "Home")}
           {navItem("/notifications", <IoNotifications size={24} />, "Notifications")}
-          {navItem(`/profile/${user.username}`, <FaUser size={22} />, "Profile")}
+          {navItem(`/profile/${data.username}`, <FaUser size={22} />, "Profile")}
         </nav>
 
         {/* User Card */}
@@ -52,16 +79,20 @@ const Sidebar = () => {
           <div className="flex items-center gap-3">
             <div className="avatar">
               <div className="w-10 rounded-full">
-                <img src={user.profileImg} />
+                <img src={data.profileImg || "/avatar-placeholder.png"} />
               </div>
             </div>
 
             <div className="hidden md:flex flex-1 justify-between items-center">
               <div>
-                <p className="font-semibold text-sm truncate">{user.fullName}</p>
-                <p className="text-xs text-base-content/60">@{user.username}</p>
+                <p className="font-semibold text-sm truncate">{data.fullName}</p>
+                <p className="text-xs text-base-content/60">@{data.username}</p>
               </div>
-              <BiLogOut className="cursor-pointer" />
+              <BiLogOut className="cursor-pointer" 
+              onClick={(e) => {
+                e.preventDefault();
+                mutate()
+              }}/>
             </div>
           </div>
         </div>

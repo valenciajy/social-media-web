@@ -5,7 +5,9 @@ import { generateTokenAndSetCookie } from '../lib/utils/generateToken.js';
 
 export const signup = async (req, res) => {
     try {
-        const { username, fullName, email, password } = req.body;
+        const { username, fullName, password } = req.body;
+
+        const email = req.body.email?.trim();
 
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(email)) {
