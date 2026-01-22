@@ -3,7 +3,7 @@ import CreatePost from "./CreatePost";
 import Posts from "../../components/common/Posts";
 
 const HomePage = () => {
-  const [tab, setTab] = useState("forYou");
+  const [feedType, setFeedType] = useState("forYou");
 
   return (
     <main className="flex-1 min-h-screen border-r border-base-300">
@@ -13,13 +13,13 @@ const HomePage = () => {
           {["forYou", "following"].map((item) => (
             <button
               key={item}
-              onClick={() => setTab(item)}
+              onClick={() => setFeedType(item)}
               className={`flex-1 py-4 text-center transition relative
-              ${tab === item ? "font-semibold" : "text-base-content/60"}`}
+                ${feedType === item ? "font-semibold" : "text-base-content/60"}`}
             >
               {item === "forYou" ? "For you" : "Following"}
 
-              {tab === item && (
+              {feedType === item && (
                 <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-10 h-1 bg-primary rounded-full" />
               )}
             </button>
@@ -31,7 +31,7 @@ const HomePage = () => {
       <CreatePost />
 
       {/* Feed */}
-      <Posts />
+      <Posts feedType={feedType} />
     </main>
   );
 };
