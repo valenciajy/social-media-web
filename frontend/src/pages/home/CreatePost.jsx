@@ -5,7 +5,6 @@ import { IoCloseSharp } from "react-icons/io5";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
-import { set } from "mongoose";
 
 const CreatePost = () => {
 	const [text, setText] = useState("");
