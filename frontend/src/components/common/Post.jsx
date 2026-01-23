@@ -19,7 +19,7 @@ const Post = ({ post }) => {
 
 	const queryClient = useQueryClient();
 
-	const {mutate: deletePost, isPending} = useMutation({
+	const {mutate: deletePost, isPending : isDeleting} = useMutation({
 		mutationFn: async () => {
 			try {
 				const res = await fetch(`/api/posts/${post._id}`, {
@@ -42,8 +42,44 @@ const Post = ({ post }) => {
 		}
 	})
 
+	const {mutate: likePost, isPending: isLiking} = useMutation({
+		mutationFn: async () => {
+			try {
+				const res = await fetch(`/api/posts/like/${post._id}`, {
+					method: "POST",
+				})
+
+				const data = await res.json()
+
+				if (!res.ok) {
+					throw new Error(data.error)
+				}
+
+				return data
+				
+			} catch (error) {
+				throw new Error(error.message)
+			}
+		},
+		onSuccess: (updatedLikes) => {
+			// toast.success("Post liked successfully")
+			// queryClient.invalidateQueries({queryKey: ["posts"]})
+			queryClient.setQueriesData({queryKey: ["posts"]}, (oldData) => {
+				return oldData.map((p) => {
+					if (p._id === post._id) {
+						return {...p, likes: updatedLikes}
+					}
+					return p
+				})
+			})
+		},
+		onError: (error) => {
+			toast.error(error.message)
+		}
+	})
+
 	const postOwner = post.user;
-	const isLiked = false;
+	const isLiked = post.likes.includes(authUser._id);
 
 	let isMyPost = false;
 	if (authUser._id === postOwner._id) {
@@ -62,7 +98,10 @@ const Post = ({ post }) => {
 		e.preventDefault();
 	};
 
-	const handleLikePost = () => {};
+	const handleLikePost = () => {
+		if (isLiking) return;
+		likePost();
+	};
 
 	return (
 		<>
@@ -85,7 +124,7 @@ const Post = ({ post }) => {
 						{isMyPost && (
 							<span className='flex justify-end flex-1'>
 								<FaTrash className='cursor-pointer hover:text-red-500' onClick={handleDeletePost} />
-								{isPending && (<LoadingSpinner />)}
+								{isDeleting && (<LoadingSpinner />)}
 							</span>
 						)}
 					</div>
@@ -153,7 +192,7 @@ const Post = ({ post }) => {
 										/>
 										<button className='btn btn-primary rounded-full btn-sm text-white px-4'>
 											{isCommenting ? (
-												<span className='loading loading-spinner loading-md'></span>
+												<LoadingSpinner size="md"/>
 											) : (
 												"Post"
 											)}
@@ -169,14 +208,15 @@ const Post = ({ post }) => {
 								<span className='text-sm text-slate-500 group-hover:text-green-500'>0</span>
 							</div>
 							<div className='flex gap-1 items-center group cursor-pointer' onClick={handleLikePost}>
-								{!isLiked && (
+								{isLiking && (<LoadingSpinner size="sm" />)}
+								{!isLiked && !isLiking && (
 									<FaRegHeart className='w-4 h-4 cursor-pointer text-slate-500 group-hover:text-pink-500' />
 								)}
-								{isLiked && <FaRegHeart className='w-4 h-4 cursor-pointer text-pink-500 ' />}
+								{isLiked && !isLiking && <FaRegHeart className='w-4 h-4 cursor-pointer text-pink-500 ' />}
 
 								<span
-									className={`text-sm text-slate-500 group-hover:text-pink-500 ${
-										isLiked ? "text-pink-500" : ""
+									className={`text-sm group-hover:text-pink-500 ${
+										isLiked ? "text-pink-500" : "text-slate-500"
 									}`}
 								>
 									{post.likes.length}

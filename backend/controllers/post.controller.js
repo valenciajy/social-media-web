@@ -112,12 +112,18 @@ export const likeUnlikePost = async (req, res) => {
             post.likes.pull(userId);
             await post.save();
             await User.findByIdAndUpdate(userId, { $pull: { likedPosts: post._id } });
-            res.status(200).json({ message: "Post unliked successfully" });
+            // res.status(200).json({ message: "Post unliked successfully" });
+
+            const updatedLikes = post.likes.filter((id) => id.toString() !== userId.toString());
+            res.status(200).json(updatedLikes);
         } else {
             post.likes.push(userId);
             await post.save();
             await User.findByIdAndUpdate(userId, { $push: { likedPosts: post._id } });
-            res.status(200).json({ message: "Post liked successfully" });
+            // res.status(200).json({ message: "Post liked successfully" });
+
+            const updatedLikes = post.likes;
+            res.status(200).json(updatedLikes);
 
             const newNotification = new Notification({
                 type: "like",
