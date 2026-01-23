@@ -14,7 +14,7 @@ import { useMutation } from "@tanstack/react-query";
 const Post = ({ post }) => {
 	const [comment, setComment] = useState("");
 	const {data:authUser} = useQuery({
-		queryKey: ["authUser"],
+		queryKey: ["authUser"]
 	})
 
 	const queryClient = useQueryClient();
