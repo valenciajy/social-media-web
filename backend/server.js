@@ -19,7 +19,7 @@ cloudinary.config({
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(express.json());  //to parse JSON request bodies
+app.use(express.json({ limit: '5mb'}));  //to parse JSON request bodies
 app.use(express.urlencoded({ extended: true })); //to handle form data
 
 app.use(cookieParser()); //to parse cookies
