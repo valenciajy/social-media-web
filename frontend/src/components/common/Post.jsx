@@ -10,6 +10,7 @@ import { toast } from "react-hot-toast";
 import LoadingSpinner from "./LoadingSpinner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
+import { formatPostDate } from "../../utils/date";
 
 const Post = ({ post }) => {
 	const [comment, setComment] = useState("");
@@ -42,41 +43,74 @@ const Post = ({ post }) => {
 		}
 	})
 
-	const {mutate: likePost, isPending: isLiking} = useMutation({
+	const { mutate: likePost, isPending: isLiking } = useMutation({
 		mutationFn: async () => {
 			try {
-				const res = await fetch(`/api/posts/like/${post._id}`, {
-					method: "POST",
-				})
+			const res = await fetch(`/api/posts/like/${post._id}`, {
+				method: "POST",
+			});
 
-				const data = await res.json()
+			const data = await res.json();
 
-				if (!res.ok) {
-					throw new Error(data.error)
-				}
+			if (!res.ok) {
+				throw new Error(data.error);
+			}
 
-				return data
-				
+			return data; // this should be updatedLikes (array)
 			} catch (error) {
-				throw new Error(error.message)
+			throw new Error(error.message);
 			}
 		},
+
 		onSuccess: (updatedLikes) => {
-			// toast.success("Post liked successfully")
-			// queryClient.invalidateQueries({queryKey: ["posts"]})
-			queryClient.setQueriesData({queryKey: ["posts"]}, (oldData) => {
-				return oldData.map((p) => {
-					if (p._id === post._id) {
-						return {...p, likes: updatedLikes}
-					}
-					return p
-				})
-			})
+			queryClient.setQueriesData(
+			{ queryKey: ["posts"] },
+			(oldData) => {
+				if (!oldData) return oldData;
+
+				return oldData.map((p) =>
+				p._id === post._id ? { ...p, likes: updatedLikes } : p
+				);
+			}
+			);
 		},
+
 		onError: (error) => {
-			toast.error(error.message)
+			toast.error(error.message);
+		},
+	});
+
+	const {mutate: commentPost, isPending: isCommenting} = useMutation({
+		mutationFn: async () => {
+			try {
+				const res = await fetch(`/api/posts/comment/${post._id}`, {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify({ text:comment }),
+				});
+
+				const data = await res.json();
+
+				if (!res.ok) {
+					throw new Error(data.error);
+				}
+
+				return data;
+			} catch (error) {
+				throw new Error(error.message);
+			}
+		},
+		onSuccess: () => {
+			toast.success("Comment posted successfully");
+			setComment("");
+			queryClient.invalidateQueries({queryKey: ["posts"]});
+			setComment("");
 		}
-	})
+		}
+	)
+
 
 	const postOwner = post.user;
 	const isLiked = post.likes.includes(authUser._id);
@@ -86,9 +120,7 @@ const Post = ({ post }) => {
 		isMyPost = true;
 	}
 
-	const formattedDate = "1h";
-
-	const isCommenting = false;
+	const formattedDate = formatPostDate(post.createdAt);
 
 	const handleDeletePost = () => {
 		deletePost();
@@ -96,6 +128,8 @@ const Post = ({ post }) => {
 
 	const handlePostComment = (e) => {
 		e.preventDefault();
+		if (isCommenting) return;
+		commentPost();
 	};
 
 	const handleLikePost = () => {
