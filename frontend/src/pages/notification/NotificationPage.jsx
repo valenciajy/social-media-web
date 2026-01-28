@@ -17,7 +17,7 @@ const NotificationPage = () => {
 				if (!res.ok) {
 					throw new Error(data.error);
 				}
-				return data;
+				return data.notifications;
 			} catch (error) {
 				throw new Error(error.message);
 			}

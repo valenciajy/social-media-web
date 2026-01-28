@@ -1,6 +1,13 @@
+import User from "../models/user.model.js";
+import Notification from "../models/notification.model.js";
+
 export const getNotifications = async (req, res) => {
     try {
         const user = await User.findById(req.user._id);
+
+        if (!req.user || !req.user._id) {
+            return res.status(401).json({ error: "Not authorized" });
+        }
 
         if (!user) {
             return res.status(404).json({ error: "User not found" });

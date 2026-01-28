@@ -4,7 +4,7 @@ import { POSTS } from "../../utils/db/dummy";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-const Posts = ({feedType}) => {
+const Posts = ({feedType, username, userId}) => {
 	// const isLoading = false;
 
 	const getPostsEndPoint = () => {
@@ -13,6 +13,10 @@ const Posts = ({feedType}) => {
 				return "/api/posts/all";
 			case "following":
 				return "/api/posts/following";
+			case "posts":
+				return `/api/posts/user/${userId}`;
+			case "likes":
+				return `/api/posts/likes/${userId}`;
 			default:
 				return "/api/posts/all";
 		}
@@ -27,11 +31,16 @@ const Posts = ({feedType}) => {
 				const res = await fetch(POST_ENDPOINT);
 				const data = await res.json();
 
+				console.log(data);
+
 				if (!res.ok) {
 					throw new Error(data.error);
 				}
 				if (Array.isArray(data)) return data;
 				if (Array.isArray(data.posts)) return data.posts;
+				if (Array.isArray(data.likedPosts)) return data.likedPosts;
+				if (Array.isArray(data.followingPosts)) return data.followingPosts;
+				if (Array.isArray(data.userPosts)) return data.userPosts;
 
 				return [];
 				
@@ -43,7 +52,7 @@ const Posts = ({feedType}) => {
 
 	useEffect(() => {
 		refetch();
-	}, [feedType, refetch]);
+	}, [feedType, refetch, username]);
 
 	return (
 		<>
