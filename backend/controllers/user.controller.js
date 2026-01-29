@@ -2,6 +2,7 @@ import User from '../models/user.model.js';
 import Notification from '../models/notification.model.js';
 import bcrypt from 'bcrypt';
 import {v2 as cloudinary} from 'cloudinary';
+import Post from '../models/post.model.js';
 
 export const getUserById = async (req, res) => {
     try {
@@ -158,3 +159,72 @@ export const updateUserProfile = async (req, res) => {
         console.error("Update user profile error:", error);
     }
 };
+
+export const deleteUser = async (req, res) => {
+    try {
+        const userId = req.user._id;
+
+        const user = await User.findById(userId);
+
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        await User.updateMany(
+            {followers: userId},
+            {$pull: {followers: userId}}
+        );
+
+        await User.updateMany(
+            {following: userId},
+            {$pull: {following: userId}}
+        );
+
+        if (user.profileImg) {
+			const publicId = getPublicIdFromUrl(user.profileImg);
+			await cloudinary.uploader.destroy(publicId);
+		}
+
+		if (user.coverImg) {
+			const publicId = getPublicIdFromUrl(user.coverImg);
+			await cloudinary.uploader.destroy(publicId);
+		}
+
+        const posts = await Post.find({ user: userId });
+
+        for (const post of posts) {
+            if (post.img) {
+                const publicId = post.img.split("/").pop().split(".")[0];
+                await cloudinary.uploader.destroy(publicId);
+            }
+        }
+
+        await Post.deleteMany({ user: userId });
+
+        await Post.updateMany(
+            { "comments.user": userId },
+            { $pull: { comments: { user: userId } } }
+        );
+
+        await Post.updateMany(
+            { likes: userId },
+            { $pull: { likes: userId } }
+        );
+
+        await Notification.deleteMany({
+            $or: [{ from: userId }, { to: userId }]
+        });
+
+		await User.findByIdAndDelete(userId);
+
+		// 🍪 Clear auth cookie (adjust name if needed)
+		res.clearCookie("jwt");
+
+		return res.status(200).json({ message: "User deleted successfully" });
+
+    } catch (error) {
+        res.status(500).json({ error: "Server error" });
+        console.error("Delete user error:", error);
+    }
+    
+}

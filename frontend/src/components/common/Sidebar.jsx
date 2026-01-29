@@ -9,10 +9,14 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { use } from "react";
+import { useState } from "react";
+import { FiMenu, FiX } from "react-icons/fi";
 
 const Sidebar = () => {
 
   const queryClient = useQueryClient();
+
+  const [isOpen, setIsOpen] = useState(false);
   
   const {mutate, isPending, isError, error} = useMutation({
     mutationFn: async () => {
@@ -52,19 +56,50 @@ const Sidebar = () => {
         ${isActive ? "bg-base-300 font-semibold" : "hover:bg-base-300"}`}
       >
         {icon}
-        <span className="hidden md:block">{label}</span>
+        <span className="">{label}</span>
       </Link>
     );
   };
 
   return (
-    <aside className="w-20 md:w-64 border-r border-base-300 h-screen sticky top-0">
+    <>
+    {/* Mobile menu button */}
+    <button
+      className="md:hidden fixed top-3 left-2 z-50 btn btn-ghost "
+      onClick={() => setIsOpen(true)}
+    >
+      <FiMenu size={24} />
+    </button>
+
+    {/* Mobile overlay */}
+    {isOpen && (
+      <div
+        className="fixed inset-0 bg-black/50 z-40 md:hidden"
+        onClick={() => setIsOpen(false)}
+      />
+    )}
+
+    <aside className={`
+      fixed md:static top-0 left-0 z-50 h-screen
+      w-64 border-r border-base-300 bg-base-100
+      transform transition-transform duration-300
+      ${isOpen ? "translate-x-0" : "-translate-x-full"}
+      md:translate-x-0
+    `}>
+      
       <div className="flex flex-col h-full p-2">
         {/* Logo */}
 
-        <div className="flex justify-start mt-3 mb-4 px-4">
-        <BsEmojiSmile size={28} className="cursor-pointer" />
+      <div className="flex flex-col mt-3 mb-4 px-4">
+        <div className="flex items-center">
+          <BsEmojiSmile size={28} className="cursor-pointer" />
+          <h1 className="font-bold text-2xl ml-2">Welcome</h1>
         </div>
+
+        <p className="text-sm text-gray-400 ml-9 mt-1">
+          Feel free to post anything
+        </p>
+      </div>
 
 
         {/* Navigation */}
@@ -98,6 +133,7 @@ const Sidebar = () => {
         </div>
       </div>
     </aside>
+    </>
   );
 };
 

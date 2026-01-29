@@ -1,8 +1,16 @@
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
+import { useEffect } from "react";
 
 const EditProfileModal = () => {
+	const {data:authUser} = useQuery({
+		queryKey: ["authUser"]
+	})
+
 	const [formData, setFormData] = useState({
 		fullName: "",
 		username: "",
@@ -12,6 +20,28 @@ const EditProfileModal = () => {
 		newPassword: "",
 		currentPassword: "",
 	});
+
+	useEffect(() => {
+	if (authUser) {
+		setFormData(prev => ({
+			...prev,
+			fullName: authUser.fullName || "",
+			username: authUser.username || "",
+			email: authUser.email || "",
+			bio: authUser.bio || "",
+			link: authUser.link || "",
+		}));
+	}
+	}, [authUser]);
+
+	const openEditProfileModal = () => {
+	setFormData(prev => ({
+		...prev,
+		currentPassword: "",
+		newPassword: "",
+	}));
+	document.getElementById("edit_profile_modal").showModal();
+	};
 
 	const queryClient = useQueryClient();
 	
@@ -55,7 +85,7 @@ const EditProfileModal = () => {
 		<>
 			<button
 				className='btn btn-outline rounded-full btn-sm'
-				onClick={() => document.getElementById("edit_profile_modal").showModal()}
+				onClick={openEditProfileModal}
 			>
 				Edit profile
 			</button>
