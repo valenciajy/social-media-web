@@ -14,9 +14,14 @@ import useFollow from "../../hooks/useFollow.jsx";
 import toast from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
+import FollowersModal from "./FollowersModal";
+import FollowingModal from "./FollowingModal";
 
 const ProfilePage = () => {
 	const queryClient = useQueryClient();
+
+	const [showFollowersModal, setShowFollowersModal] = useState(false);
+	const [showFollowingModal, setShowFollowingModal] = useState(false);
 
 	const [coverImg, setCoverImg] = useState(null);
 	const [profileImg, setProfileImg] = useState(null);
@@ -114,7 +119,7 @@ const ProfilePage = () => {
 					{!isLoading && !isRefetching && user && (
 						<>
 							<div className='flex gap-10 px-4 py-2 items-center'>
-								<Link to='/'>
+								<Link to='/' className="invisible md:visible">
 									<FaArrowLeft className='w-4 h-4' />
 								</Link>
 								<div className='flex flex-col'>
@@ -221,11 +226,11 @@ const ProfilePage = () => {
 								</div>
 								<div className='flex gap-2'>
 									<div className='flex gap-1 items-center'>
-										<span className='font-bold text-xs'>{user?.following.length}</span>
+										<span className='font-bold text-xs' onClick={() => setShowFollowingModal(true)}>{user?.following.length}</span>
 										<span className='text-slate-500 text-xs'>Following</span>
 									</div>
 									<div className='flex gap-1 items-center'>
-										<span className='font-bold text-xs'>{user?.followers.length}</span>
+										<span className='font-bold text-xs' onClick={() => setShowFollowersModal(true)}>{user?.followers.length}</span>
 										<span className='text-slate-500 text-xs'>Followers</span>
 									</div>
 								</div>
@@ -254,6 +259,19 @@ const ProfilePage = () => {
 					)}
 
 					<Posts username={username} userId ={user?._id} feedType={feedType}/>
+
+					<FollowingModal
+					isOpen={showFollowingModal}
+					onClose={() => setShowFollowingModal(false)}
+					username={user?.username}
+					/>
+
+					<FollowersModal
+					isOpen={showFollowersModal}
+					onClose={() => setShowFollowersModal(false)}
+					username={user?.username}
+					/>
+
 				</div>
 			</div>
 		</>

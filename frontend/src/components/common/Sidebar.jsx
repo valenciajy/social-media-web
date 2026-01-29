@@ -65,7 +65,11 @@ const Sidebar = () => {
     <>
     {/* Mobile menu button */}
     <button
-      className="md:hidden fixed top-3 left-2 z-50 btn btn-ghost "
+  className="md:hidden fixed top-3 left-2 z-50
+             flex items-center justify-center
+             w-10 h-10 rounded-full
+             bg-black text-white
+             shadow-lg"
       onClick={() => setIsOpen(true)}
     >
       <FiMenu size={24} />
@@ -118,7 +122,7 @@ const Sidebar = () => {
               </div>
             </div>
 
-            <div className="hidden md:flex flex-1 justify-between items-center">
+            <div className="md:flex flex-1 justify-between items-center">
               <div>
                 <p className="font-semibold text-sm truncate">{data.fullName}</p>
                 <p className="text-xs text-base-content/60">@{data.username}</p>

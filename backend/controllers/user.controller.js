@@ -228,3 +228,44 @@ export const deleteUser = async (req, res) => {
     }
     
 }
+
+export const getFollowers = async (req, res) => {
+    try {
+        const {username} = req.params; 
+
+        const user = await User.findOne({ username }).select('-password');
+
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        const followers = await User.find({ _id: { $in: user.followers } }).select('-password');
+
+        res.status(200).json(followers);
+    } catch (error) {
+        res.status(500).json({ error: "Server error" });
+        console.error("Get followers error:", error);
+    }
+}
+
+// Get following users
+export const getFollowing = async (req, res) => {
+  try {
+    const { username } = req.params;
+
+    // Find the user by username
+    const user = await User.findOne({ username }).select('-password');
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    // Find users that this user is following
+    const following = await User.find({ _id: { $in: user.following } }).select('-password');
+
+    res.status(200).json(following);
+  } catch (error) {
+    console.error("Get following error:", error);
+    res.status(500).json({ error: "Server error" });
+  }
+};

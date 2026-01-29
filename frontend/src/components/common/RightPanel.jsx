@@ -7,6 +7,8 @@ import LoadingSpinner from "./LoadingSpinner";
 
 const RightPanel = () => {
 	// const isLoading = false;
+	// eslint-disable-next-line react-hooks/rules-of-hooks
+	const {follow, isPending} = useFollow();
 
 	const {data:suggestedUsers, isLoading} = useQuery({
 		queryKey: ['suggestedUsers'],
@@ -27,9 +29,6 @@ const RightPanel = () => {
 	if (suggestedUsers?.length === 0) {
 		return <div className="md:w-64 w-0"></div>;
 	}
-
-	// eslint-disable-next-line react-hooks/rules-of-hooks
-	const {follow, isPending} = useFollow();
 
 	return (
 		<div className='hidden lg:block my-4 mx-2'>
